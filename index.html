@@ -1,0 +1,1027 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tớ thích cậu</title>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script type="text/javascript">
+   (function(){
+      // Thay MÃ_PUBLIC_KEY bằng mã cậu lấy ở mục Account -> API Keys
+      emailjs.init("service_i1capee");
+   })();
+</script>
+<style>
+/* ========================================================================= */
+/* 1. LAYOUT CHUNG & NỀN */
+/* ========================================================================= */
+  body {
+    background-color: #ffe6f0;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+    margin: 0;
+    position: relative;
+  }
+
+  .card {
+    background: #fff;
+    padding: 40px 60px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+    transition: all 0.5s ease;
+    z-index: 10;
+    position: relative;
+  }
+
+  h1 {
+    font-size: 32px;
+    color: #333;
+    margin-bottom: 5px;
+  }
+
+  p {
+    color: #555;
+    margin-bottom: 30px;
+    max-width: 500px;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  button {
+    border: none;
+    color: #fff;
+    padding: 15px 30px;
+    font-size: 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease, transform 0.2s;
+    position: relative;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+  }
+
+  #yes { background: #27ae60; }
+  #challenge, .level-btn[data-level="2"] { background: #f39c12; }
+  #no, .level-btn[data-level="3"] { background: #e74c3c; }
+  .level-btn[data-level="1"] { background: #2ecc71; }
+
+
+  #yes:hover { background: #2ecc71; }
+  #challenge:hover { background: #f1c40f; }
+
+/* ========================================================================= */
+/* 2. TOOLTIP & LỖI */
+/* ========================================================================= */
+  .tooltip {
+    position: absolute;
+    top: -60px;
+    right: -20px;
+    background: #fff;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: rotate(4deg) translateY(10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  }
+
+  button:hover .tooltip {
+    opacity: 1;
+    transform: rotate(0deg) translateY(0);
+  }
+
+  #yes .tooltip { border: 2px solid #00a341; background-color: #ccffdd; color: #00682a; }
+  #challenge .tooltip { border: 2px solid #e67e22; background-color: #fcf1d8; color: #b05b0f; }
+  #no .tooltip { border: 2px solid #ff3333; background-color: #ffcccc; color: #800000; }
+
+  /* Lỗi nút đỏ */
+  #errorBox {
+    display: none;
+    margin-top: 20px;
+    background: #ffe5e5;
+    border: 2px solid #ff6b6b;
+    color: #900;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-size: 15px;
+    box-shadow: 0 4px 8px rgba(255,100,100,0.3);
+  }
+
+/* ========================================================================= */
+/* 3. HIỆU ỨNG THÀNH CÔNG */
+/* ========================================================================= */
+  #loveText {
+    display: none;
+    position: absolute;
+    font-size: 70px;
+    color: #ff3c7d;
+    font-weight: 800;
+    animation: pop 1s ease forwards;
+    text-shadow: 2px 4px 10px rgba(255,0,100,0.4);
+    z-index: 5;
+    text-align: center;
+    width: 90vw;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  /* Trái tim Bùng nổ (từ nút bấm) */
+  .heart-particle {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background-color: #ff3c7d;
+    transform: rotate(-45deg);
+    pointer-events: none;
+    opacity: 0;
+    animation: floatHeart 3s ease-out forwards;
+    z-index: 2;
+  }
+
+  .heart-particle::before, .heart-particle::after {
+    content: "";
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background-color: #ff3c7d;
+    border-radius: 50%;
+  }
+
+  .heart-particle::before { top: -7.5px; left: 0; }
+  .heart-particle::after { top: 0; left: 7.5px; }
+
+  @keyframes floatHeart {
+    0% { transform: scale(0.5) translateY(0) rotate(-45deg); opacity: 1; }
+    100% { transform: scale(1.5) translateY(-250px) rotate(-45deg); opacity: 0; }
+  }
+
+/* ========================================================================= */
+/* 4. MODAL & GAME */
+/* ========================================================================= */
+  .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(5px);
+  }
+
+  .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      max-width: 90%;
+      animation: popIn 0.3s ease forwards;
+  }
+  
+  /* Modal Hỏi Tên */
+  #nameModal input, #mathInput {
+      padding: 10px; width: 250px; margin: 15px 0; border: 2px solid #ccc;
+      border-radius: 8px; font-size: 16px; transition: border-color 0.3s;
+  }
+  #nameModal input:focus, #mathInput:focus { border-color: #ff3c7d; outline: none; }
+  #nameModal button { background: #ff3c7d; margin-top: 10px; padding: 10px 20px; }
+
+  /* Khu vực Game */
+  #challengeModal .modal-content { width: auto; max-width: 450px; }
+  
+  /* Cấp 1: Phản xạ nhanh */
+  #gameArea[data-level="1"] {
+      width: 330px; height: 330px; background: #eee; border-radius: 10px;
+      margin: 15px auto; display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; padding: 10px; box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+  }
+  .game-square {
+      background: #ccc; border-radius: 8px; transition: background 0.1s;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-weight: bold; color: white; font-size: 1.5rem;
+  }
+  .game-square.active { background: #3498db; }
+  .game-square.correct { background: #2ecc71; }
+  .game-square.fail { background: #e74c3c; }
+
+  /* Cấp 2: Mê cung */
+  #gameArea[data-level="2"] {
+      display: grid;
+      margin: 15px auto;
+      border: 2px solid #333;
+  }
+  .maze-cell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      font-size: 14px;
+      transition: background-color 0.2s;
+      color: white;
+  }
+  /* Cấp 3: Toán */
+  #gameArea[data-level="3"] {
+      display: flex;
+      justify-content: center;
+  }
+
+  #gameStatus { font-weight: bold; color: #34495e; min-height: 20px; margin-bottom: 15px; }
+  
+  @keyframes popIn { 100% { transform: scale(1); } }
+
+/* ========================================================================= */
+/* 5. NỀN ĐỘNG (PARTICLES BACKGROUND) */
+/* ========================================================================= */
+
+.particles-js-canvas-el {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+#particles-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none; /* Rất quan trọng */
+}
+
+.particle {
+    position: absolute;
+    background-color: #ff85a2;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes particle-move {
+    0% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+    50% { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.5); opacity: 0; }
+}
+
+</style>
+</head>
+<body onload="setupParticles();">
+
+<div id="particles-container" class="particles-js-canvas-el"></div>
+
+<div class="card" id="mainCard">
+  <h1>Tớ thích cậu</h1>
+  <p>Nếu cậu cũng cảm thấy như vậy, bấm nút màu xanh.<br>
+  Nếu không, bấm nút màu đỏ — hoặc thử thách nhỏ để chứng minh tình cảm.</p>
+  <div class="buttons">
+    <button id="yes">
+      Tớ cũng thích cậu
+      <span class="tooltip">Bạn ấn thì tỏ tình sẽ thành công 💚</span>
+    </button>
+    <button id="challenge">
+        Thử Thách Nhỏ
+        <span class="tooltip">Chọn cấp độ để chứng minh tình cảm! ⭐</span>
+    </button>
+    <button id="no">
+      Tớ không thích cậu
+      <span class="tooltip">Bạn ấn đi có tỉ lệ sẽ bị lỗi vì chủ code làm hơi nhanh nên dễ bị lỗi hoặc do internet của bạn 💔</span>
+    </button>
+  </div>
+  <div id="errorBox">
+    <b>Lỗi:201</b><br>
+    Đây là lỗi thường gặp khi thực hiện thao tác.<br>
+    Vui lòng thử lại sau hoặc bấm nút khác.
+  </div>
+</div>
+
+<div class="modal-overlay" id="nameModal">
+    <div class="modal-content">
+        <h2>Tớ biết mà!</h2>
+        <p>Tên cậu là gì? Cho tớ biết để tớ chúc mừng cậu nè.</p>
+        <input type="text" id="nameInput" placeholder="Nhập tên cậu tại đây" maxlength="20">
+        <button id="submitName">Xác nhận</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="levelSelectModal">
+    <div class="modal-content">
+        <h3>CHỌN CẤP ĐỘ TÌNH CẢM</h3>
+        <p>Độ khó càng cao, phần thưởng (nút Xanh) càng lớn!</p>
+        <div style="display:flex; flex-direction:column; gap:15px; margin-top: 20px;">
+            <button class="level-btn" data-level="1">Cấp 1: Phản Xạ Nhanh (Dễ) - Buff +1.0</button>
+            <button class="level-btn" data-level="2">Cấp 2: Giải Mê Cung (Trung bình) - Buff +1.2</button>
+            <button class="level-btn" data-level="3">Cấp 3: Toán Lớp 6 (Khó) - Buff +1.5</button>
+        </div>
+        <button id="closeLevelSelect" style="background:#95a5a6; margin-top:20px;">Thoát</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="challengeModal">
+    <div class="modal-content">
+        <h3 id="gameTitle"></h3>
+        <p id="gameInstruction"></p>
+        
+        <div id="gameArea">
+            </div>
+        
+        <div id="gameStatus">Sẵn sàng...</div>
+        
+        <div id="mathInputArea" style="display:none;">
+            <input type="number" id="mathInput" placeholder="Nhập kết quả" style="width: 150px;">
+        </div>
+
+        <button id="startGame" style="background:#3498db; margin-top: 15px;">Bắt Đầu</button>
+        <button id="submitMath" style="background:#3498db; display:none; margin-top: 15px;">Trả Lời</button>
+        <button id="closeChallenge" style="background:#95a5a6; margin-top: 15px;">Thoát</button>
+    </div>
+</div>
+
+<div id="loveText">Tớ biết mà 💖</div>
+
+<script>
+// =========================================================================
+// 6. JAVASCRIPT LOGIC
+// =========================================================================
+
+const yes = document.getElementById("yes");
+const no = document.getElementById("no");
+const challengeBtn = document.getElementById("challenge");
+const loveText = document.getElementById("loveText");
+const mainCard = document.getElementById("mainCard");
+const errorBox = document.getElementById("errorBox");
+
+const nameModal = document.getElementById("nameModal");
+const nameInput = document.getElementById("nameInput");
+const submitName = document.getElementById("submitName");
+
+const levelSelectModal = document.getElementById("levelSelectModal");
+const closeLevelSelectBtn = document.getElementById("closeLevelSelect");
+const levelButtons = document.querySelectorAll(".level-btn");
+
+const challengeModal = document.getElementById("challengeModal");
+const gameArea = document.getElementById("gameArea");
+const startGameBtn = document.getElementById("startGame");
+const closeChallengeBtn = document.getElementById("closeChallenge");
+
+const gameTitle = document.getElementById("gameTitle");
+const gameInstruction = document.getElementById("gameInstruction");
+const targetNumberDisplay = document.createElement('b'); // Dùng b tag để hiển thị số
+targetNumberDisplay.id = 'targetNumber';
+const timerDisplay = document.createElement('b'); // Dùng b tag để hiển thị giờ
+timerDisplay.id = 'timerDisplay';
+
+const mathInputArea = document.getElementById("mathInputArea");
+const mathInput = document.getElementById("mathInput");
+const submitMathBtn = document.getElementById("submitMath");
+const gameStatus = document.getElementById("gameStatus");
+
+const particlesContainer = document.getElementById("particles-container");
+const particlesCanvas = document.createElement('canvas'); // Canvas để vẽ đường liên kết
+particlesCanvas.id = 'particles-canvas';
+particlesContainer.appendChild(particlesCanvas);
+const ctx = particlesCanvas.getContext('2d');
+
+let scale = 1;
+let noHoverCount = 0;
+const MAX_HOVER = 5;
+let timer;
+let gameActive = false;
+let targetNumber;
+let gameSquares = [];
+let currentLevel = 0;
+let mazeData;
+let playerPos = {x: 0, y: 0};
+let mathAnswer = 0;
+
+// --- BIẾN PARTICLE NÂNG CẤP ---
+const NUM_PARTICLES = 160;
+const LINE_DISTANCE = 120;
+
+
+// =========================================================================
+// HÀM CHUNG & ÂM THANH
+// =========================================================================
+
+function playSuccessSound() {
+    // Link audio từ SoundJay
+    try { const successAudio = new Audio('https://www.soundjay.com/buttons/button-20.mp3'); successAudio.volume = 0.5; successAudio.play().catch(e => {}); } catch (e) {}
+}
+
+function playFailureSound() {
+    // Link audio từ SoundJay
+    try { const failureAudio = new Audio('https://www.soundjay.com/misc/fail-buzzer-01.mp3'); failureAudio.volume = 0.5; failureAudio.play().catch(e => {}); } catch (e) {}
+}
+
+function startTimer(duration, onTimeout) {
+    let time = duration;
+    timerDisplay.textContent = time;
+
+    const interval = setInterval(() => {
+        time--;
+        timerDisplay.textContent = time;
+
+        if (time <= 0) {
+            clearInterval(interval);
+            if (gameActive) {
+                onTimeout(); 
+            }
+        }
+    }, 1000);
+
+    timer = interval;
+}
+
+// --- LOGIC XỬ LÝ THÀNH CÔNG VÀ THẤT BẠI CHUNG ---
+
+function handleSuccess(level, targetElement = null) {
+    clearTimeout(timer);
+    gameActive = false;
+    
+    // Tăng scale nút YES tùy theo cấp độ
+    const scaleFactor = level === 1 ? 1.0 : (level === 2 ? 1.2 : 1.5);
+    yes.style.transform = `scale(${scale + scaleFactor})`;
+    scale += scaleFactor;
+    
+    if (targetElement) {
+        targetElement.classList.remove('active');
+        targetElement.classList.add('correct');
+    }
+    gameStatus.textContent = `CHÚC MỪNG! Thắng cấp độ ${level}! Nút Xanh đã được buff sức mạnh!`;
+    
+    if (level === 2) document.removeEventListener('keydown', handleMazeMove);
+    if (level === 3) mathInput.value = '';
+
+    closeChallengeBtn.style.display = 'inline-block';
+}
+
+function handleFailure(targetElement = null) {
+    clearTimeout(timer);
+    gameActive = false;
+
+    // Giảm scale nút YES (phạt)
+    scale = Math.max(1, scale - 0.2);
+    yes.style.transform = `scale(${scale})`;
+    
+    if (targetElement) {
+        targetElement.classList.remove('active');
+        targetElement.classList.add('fail');
+    } else if (currentLevel === 1) {
+        gameSquares.forEach(sq => {
+            if (parseInt(sq.dataset.number) === targetNumber) {
+                sq.classList.remove('active');
+                sq.classList.add('fail');
+            }
+        });
+    }
+
+    gameStatus.textContent = "THẤT BẠI! Thử lại đi. Nút Xanh bị thu nhỏ!";
+    
+    if (currentLevel === 2) document.removeEventListener('keydown', handleMazeMove);
+    if (currentLevel === 3) mathInput.value = '';
+
+    closeChallengeBtn.style.display = 'inline-block';
+}
+
+
+// =========================================================================
+// LOGIC NỀN ĐỘNG (PARTICLES)
+// =========================================================================
+
+function setupParticles() {
+    particlesCanvas.width = window.innerWidth;
+    particlesCanvas.height = window.innerHeight;
+
+    for (let i = 0; i < NUM_PARTICLES; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        
+        const x = Math.random() * window.innerWidth;
+        const y = Math.random() * window.innerHeight;
+        p.style.left = x + 'px';
+        p.style.top = y + 'px';
+        
+        const size = Math.random() * 4 + 2;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+
+        const duration = Math.random() * 8 + 6;
+        const delay = Math.random() * duration;
+        const dx = Math.random() * 200 - 100;
+        const dy = Math.random() * 200 - 100;
+        
+        p.style.setProperty('--dx', dx + 'px');
+        p.style.setProperty('--dy', dy + 'px');
+        
+        p.style.animationName = 'particle-move';
+        p.style.animationDuration = duration + 's';
+        p.style.animationDelay = -delay + 's';
+        
+        particlesContainer.appendChild(p);
+        p.style.opacity = Math.random() * 0.5 + 0.3;
+    }
+    window.addEventListener('resize', () => {
+        particlesCanvas.width = window.innerWidth;
+        particlesCanvas.height = window.innerHeight;
+    });
+    
+    drawParticleConnections();
+}
+
+function drawParticleConnections() {
+    ctx.clearRect(0, 0, particlesCanvas.width, particlesCanvas.height);
+    const particles = document.querySelectorAll('.particle');
+    const positions = Array.from(particles).map(p => {
+        const rect = p.getBoundingClientRect();
+        // Lấy vị trí tâm của hạt
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    });
+
+    for (let i = 0; i < positions.length; i++) {
+        for (let j = i + 1; j < positions.length; j++) {
+            const p1 = positions[i];
+            const p2 = positions[j];
+            const distance = Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2));
+
+            if (distance < LINE_DISTANCE) {
+                const opacity = 1 - (distance / LINE_DISTANCE);
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.strokeStyle = `rgba(255, 133, 162, ${opacity * 0.5})`;
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+            }
+        }
+    }
+    
+    requestAnimationFrame(drawParticleConnections);
+}
+
+
+// =========================================================================
+// LOGIC CHÍNH NÚT BẤM (YES/NO/CHALLENGE)
+// =========================================================================
+
+yes.addEventListener("click", () => {
+  if (mainCard.style.display !== "none") {
+      mainCard.style.display = "none";
+      launchHearts(); 
+      playSuccessSound();
+      nameModal.style.display = "flex";
+  }
+});
+
+// Hàm tạo hiệu ứng trái tim bùng nổ
+function launchHearts() {
+    const rect = yes.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    
+    for (let i = 0; i < 25; i++) {
+        const h = document.createElement("div");
+        h.className = "heart-particle";
+        h.style.left = centerX + (Math.random() * 30 - 15) + "px";
+        h.style.top = centerY + (Math.random() * 30 - 15) + "px";
+        h.style.animationDelay = (Math.random() * 0.5) + "s";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 3000);
+    }
+}
+
+
+function processName() {
+    const name = nameInput.value.trim();
+    let finalText;
+
+    if (name) {
+        finalText = `${name} à? Tớ biết cậu cũng thích tớ! 💖`;
+    } else {
+        finalText = "Tớ biết mà! 💖";
+    }
+
+    nameModal.style.display = "none";
+    loveText.textContent = finalText;
+    setTimeout(() => {
+        loveText.style.display = "block";
+    }, 100);
+}
+
+submitName.addEventListener("click", processName);
+nameInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+        processName();
+    }
+});
+
+
+// --- LOGIC NÚT ĐỎ (Surrender Logic) ---
+
+no.addEventListener("click", () => {
+    errorBox.style.display = "block";
+    errorBox.innerHTML = `<b>Lỗi:201</b><br>Thao tác thất bại.<br>Vui lòng bấm nút xanh đi, đừng cố gắng nữa mà. 💔`;
+    scale += 0.1;
+    yes.style.transform = `scale(${scale})`;
+});
+
+no.addEventListener("mouseover", () => {
+  if (mainCard.style.display !== "none" && !no.disabled) {
+      if (noHoverCount < MAX_HOVER) {
+          const x = Math.random() * 80 - 40;
+          const y = Math.random() * 80 - 40;
+          
+          no.style.transform = `translate(${x}px, ${y}px)`;
+          
+          errorBox.style.display = "block";
+          scale += 0.05;
+          yes.style.transform = `scale(${scale})`;
+
+          noHoverCount++;
+      } else {
+          // Logic Bỏ Cuộc
+          no.style.transform = `none`; 
+          no.style.cursor = `not-allowed`; 
+          no.disabled = true;
+          playFailureSound();
+          
+          errorBox.style.display = "block";
+          errorBox.innerHTML = `<b>Lỗi: 503</b><br>Hệ thống từ chối! Nút đỏ đã quá mệt mỏi và quyết định đầu hàng. Vui lòng bấm nút xanh. 😅`;
+          no.querySelector('.tooltip').textContent = "Tớ mệt rồi, tớ xin thua! 🏳️";
+      }
+  }
+});
+
+
+// --- LOGIC CHỌN CẤP ĐỘ (Nút Vàng) ---
+
+challengeBtn.addEventListener("click", () => {
+    if (mainCard.style.display !== "none") {
+        levelSelectModal.style.display = "flex";
+    }
+});
+
+closeLevelSelectBtn.addEventListener('click', () => {
+    levelSelectModal.style.display = 'none';
+});
+
+levelButtons.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        currentLevel = parseInt(e.target.dataset.level);
+        levelSelectModal.style.display = 'none';
+        
+        prepareGame(currentLevel);
+        challengeModal.style.display = 'flex';
+    });
+});
+
+closeChallengeBtn.addEventListener('click', () => {
+    challengeModal.style.display = 'none';
+    if (currentLevel === 2) document.removeEventListener('keydown', handleMazeMove);
+});
+
+// =========================================================================
+// HÀM CHÍNH CHUẨN BỊ GAME THEO CẤP ĐỘ
+// =========================================================================
+
+function prepareGame(level) {
+    // Reset chung
+    gameArea.innerHTML = '';
+    gameArea.removeAttribute('style');
+    gameArea.removeAttribute('data-level');
+    mathInputArea.style.display = 'none';
+    startGameBtn.style.display = 'inline-block';
+    submitMathBtn.style.display = 'none';
+    closeChallengeBtn.style.display = 'none';
+    gameActive = false;
+    gameStatus.textContent = "Sẵn sàng...";
+    
+    // Thêm Display cho timer và target number vào Instruction
+    timerDisplay.textContent = '?';
+    targetNumberDisplay.textContent = '?';
+
+    if (level === 1) {
+        // Cấp 1: Phản Xạ Nhanh
+        gameTitle.textContent = "Cấp 1: Phản Xạ Nhanh (Dễ)";
+        gameInstruction.innerHTML = `Bấm vào ô số <b id="targetNumber">${targetNumberDisplay.outerHTML}</b> trong vòng <b id="timerDisplay">${timerDisplay.outerHTML}</b> giây!`;
+        startGameBtn.onclick = () => startGameLevel1();
+        
+        gameArea.setAttribute('data-level', '1');
+        gameSquares = [];
+        for(let i = 1; i <= 9; i++) {
+            const square = document.createElement('div');
+            square.className = 'game-square';
+            square.textContent = i;
+            square.dataset.number = i;
+            gameArea.appendChild(square);
+            gameSquares.push(square);
+        }
+        gameArea.removeEventListener('click', handleGameClickLevel1);
+        gameArea.addEventListener('click', handleGameClickLevel1);
+
+    } else if (level === 2) {
+        // Cấp 2: Giải Mê Cung
+        gameTitle.textContent = "Cấp 2: Giải Mê Cung (Trung bình)";
+        gameInstruction.innerHTML = 'Dùng phím mũi tên để đi từ S (Start) đến E (End). Có <b id="timerDisplay">${timerDisplay.outerHTML}</b> giây.';
+        startGameBtn.onclick = () => startGameLevel2();
+        gameArea.setAttribute('data-level', '2');
+        
+    } else if (level === 3) {
+        // Cấp 3: Toán Lớp 6
+        gameTitle.textContent = "Cấp 3: Toán Lớp 6 (Khó)";
+        gameInstruction.innerHTML = 'Giải bài toán sau. Có <b id="timerDisplay">${timerDisplay.outerHTML}</b> giây để trả lời.';
+        startGameBtn.onclick = () => startGameLevel3();
+        gameArea.setAttribute('data-level', '3');
+        mathInputArea.style.display = 'block';
+        mathInput.value = '';
+    }
+}
+
+
+// =========================================================================
+// LOGIC CẤP ĐỘ 1: PHẢN XẠ NHANH
+// =========================================================================
+
+function startGameLevel1() {
+    startGameBtn.style.display = 'none';
+    targetNumber = Math.floor(Math.random() * 9) + 1;
+    document.getElementById("targetNumber").textContent = targetNumber;
+    gameStatus.textContent = "Đang chạy!";
+    gameActive = true;
+    
+    setTimeout(() => {
+        gameSquares.forEach(sq => {
+            if (parseInt(sq.dataset.number) === targetNumber) {
+                sq.classList.add('active');
+            }
+        });
+        startTimer(3, handleFailure);
+    }, 1000);
+}
+
+function handleGameClickLevel1(e) {
+    if (!gameActive || !e.target.classList.contains('game-square') || currentLevel !== 1) return;
+    const clickedNumber = parseInt(e.target.dataset.number);
+    
+    if (clickedNumber === targetNumber) {
+        handleSuccess(currentLevel, e.target);
+    } else {
+        handleFailure(e.target);
+    }
+}
+
+
+// =========================================================================
+// LOGIC CẤP ĐỘ 2: GIẢI MÊ CUNG
+// =========================================================================
+
+const MAZE_SIZE = 7;
+const MAZE_WALL = 1;
+const MAZE_PATH = 0;
+
+function createMaze() {
+    const grid = Array.from({length: MAZE_SIZE}, () => Array(MAZE_SIZE).fill(MAZE_WALL));
+    
+    function carve(cx, cy) {
+        const directions = [[0, 1], [0, -1], [1, 0], [-1, 0]].sort(() => Math.random() - 0.5);
+        grid[cy][cx] = MAZE_PATH;
+
+        for (const [dx, dy] of directions) {
+            const nx = cx + dx * 2;
+            const ny = cy + dy * 2;
+
+            if (nx >= 0 && nx < MAZE_SIZE && ny >= 0 && ny < MAZE_SIZE && grid[ny][nx] === MAZE_WALL) {
+                grid[cy + dy][cx + dx] = MAZE_PATH;
+                carve(nx, ny);
+            }
+        }
+    }
+
+    carve(0, 0); 
+    grid[0][0] = 'S'; 
+    grid[MAZE_SIZE - 1][MAZE_SIZE - 1] = 'E';
+    return grid;
+}
+
+function renderMaze() {
+    gameArea.innerHTML = '';
+    gameArea.style.gridTemplateColumns = `repeat(${MAZE_SIZE}, 1fr)`;
+    gameArea.style.width = `${MAZE_SIZE * 40}px`;
+    gameArea.style.height = `${MAZE_SIZE * 40}px`;
+    
+    for (let y = 0; y < MAZE_SIZE; y++) {
+        for (let x = 0; x < MAZE_SIZE; x++) {
+            const cell = document.createElement('div');
+            cell.className = 'maze-cell';
+            
+            if (mazeData[y][x] === MAZE_WALL) {
+                cell.style.backgroundColor = '#34495e'; 
+            } else if (mazeData[y][x] === 'S') {
+                cell.textContent = 'S';
+                cell.style.backgroundColor = '#2ecc71';
+            } else if (mazeData[y][x] === 'E') {
+                cell.textContent = 'E';
+                cell.style.backgroundColor = '#e74c3c';
+            } else {
+                cell.style.backgroundColor = '#ecf0f1';
+            }
+            gameArea.appendChild(cell);
+        }
+    }
+    updatePlayerPosition(playerPos.x, playerPos.y, false);
+}
+
+function updatePlayerPosition(x, y, isMove = true) {
+    if (x < 0 || x >= MAZE_SIZE || y < 0 || y >= MAZE_SIZE || mazeData[y][x] === MAZE_WALL) {
+        return false;
+    }
+    
+    const oldIndex = playerPos.y * MAZE_SIZE + playerPos.x;
+    const oldCell = gameArea.children[oldIndex];
+    if (oldCell) {
+        if (mazeData[playerPos.y][playerPos.x] === 'S') {
+            oldCell.textContent = 'S';
+            oldCell.style.backgroundColor = '#2ecc71';
+        } else if (mazeData[playerPos.y][playerPos.x] === 'E') {
+            oldCell.textContent = 'E';
+            oldCell.style.backgroundColor = '#e74c3c';
+        } else {
+            oldCell.textContent = '';
+            oldCell.style.backgroundColor = '#ecf0f1';
+        }
+    }
+    
+    playerPos = {x, y};
+    const newIndex = y * MAZE_SIZE + x;
+    const newCell = gameArea.children[newIndex];
+    
+    if (newCell) {
+        newCell.style.backgroundColor = '#3498db';
+        newCell.textContent = 'P';
+    }
+    
+    if (x === MAZE_SIZE - 1 && y === MAZE_SIZE - 1) {
+        handleSuccess(currentLevel);
+    }
+    return true;
+}
+
+function startGameLevel2() {
+    startGameBtn.style.display = 'none';
+    gameStatus.textContent = "Bắt đầu! Dùng phím mũi tên.";
+    mazeData = createMaze();
+    playerPos = {x: 0, y: 0};
+    renderMaze();
+    gameActive = true;
+    startTimer(30, handleFailure);
+    
+    document.addEventListener('keydown', handleMazeMove);
+}
+
+function handleMazeMove(e) {
+    if (!gameActive || currentLevel !== 2) return;
+    
+    let newX = playerPos.x;
+    let newY = playerPos.y;
+    
+    if (e.key === 'ArrowUp') newY -= 1;
+    else if (e.key === 'ArrowDown') newY += 1;
+    else if (e.key === 'ArrowLeft') newX -= 1;
+    else if (e.key === 'ArrowRight') newX += 1;
+    else return;
+    
+    e.preventDefault();
+    updatePlayerPosition(newX, newY);
+}
+
+
+// =========================================================================
+// LOGIC CẤP ĐỘ 3: TOÁN LỚP 6
+// =========================================================================
+
+function generateMathProblem() {
+    const operation = ['+', '-', '*', '/'][Math.floor(Math.random() * 4)];
+    let num1, num2;
+    let result;
+
+    if (operation === '/') {
+        result = Math.floor(Math.random() * 20) + 1;
+        num2 = Math.floor(Math.random() * 10) + 2;
+        num1 = result * num2;
+    } else {
+        num1 = Math.floor(Math.random() * 50) + 10;
+        num2 = Math.floor(Math.random() * 20) + 5;
+        if (operation === '-') {
+             if (num1 < num2) [num1, num2] = [num2, num1];
+        }
+    }
+    
+    const problem = `${num1} ${operation} ${num2}`;
+    try {
+        mathAnswer = eval(problem);
+        if (operation === '/') mathAnswer = Math.round(mathAnswer);
+    } catch (e) {
+        return generateMathProblem(); 
+    }
+    
+    return `${problem} = ?`;
+}
+
+function startGameLevel3() {
+    startGameBtn.style.display = 'none';
+    submitMathBtn.style.display = 'inline-block';
+    
+    const problem = generateMathProblem();
+    gameArea.innerHTML = `<div style="font-size: 2.5rem; font-weight: bold; padding: 20px;">${problem}</div>`;
+    gameStatus.textContent = "Bắt đầu tính toán!";
+    gameActive = true;
+    
+    startTimer(10, handleMathTimeout);
+}
+
+submitMathBtn.addEventListener('click', handleSubmitMath);
+mathInput.addEventListener('keypress', (e) => {
+    if (e.key === "Enter") handleSubmitMath();
+});
+
+function handleSubmitMath() {
+    if (!gameActive || currentLevel !== 3) return;
+    clearTimeout(timer);
+    
+    const userAnswer = parseFloat(mathInput.value.trim());
+    
+    if (!isNaN(userAnswer) && userAnswer === mathAnswer) {
+        handleSuccess(currentLevel);
+    } else {
+        gameStatus.textContent = `SAI! Đáp án là ${mathAnswer}. Thử lại đi!`;
+        handleFailure();
+    }
+}
+
+function handleMathTimeout() {
+    gameStatus.textContent = `HẾT GIỜ! Đáp án là ${mathAnswer}. Bạn đã thất bại!`;
+    handleFailure();
+}
+
+
+// --- PHÍM TẮT Y / N / C ---
+document.addEventListener("keydown", e => {
+  if (mainCard.style.display !== "none") {
+    const key = e.key.toLowerCase();
+    
+    if (key === "y") {
+        e.preventDefault();
+        yes.click();
+    }
+    if (key === "n" && !no.disabled) { 
+        e.preventDefault();
+        no.click();
+    }
+    if (key === "c") {
+        e.preventDefault();
+        challengeBtn.click();
+    }
+  }
+});
+// Hàm này thực hiện việc gửi dữ liệu về EmailJS
+function sendEmailToMe(girlName) {
+    emailjs.send("service_i1capee", "template_nb32cwf", {
+        name: girlName, 
+        message: "Đã chính thức nhấn nút YES rồi nhé! "
+    });
+}
+
+// Ghi đè hàm xử lý tên để kích hoạt gửi mail
+const oldProcessName = processName;
+processName = function() {
+    const name = nameInput.value.trim() || "Ai đó bí mật";
+    sendEmailToMe(name); // Lệnh gửi mail bí mật
+    oldProcessName(); // Tiếp tục hiện chữ "Tớ biết mà" như cũ
+};
+</script>
+
+</body>
+
+</html>
